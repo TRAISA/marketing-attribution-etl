@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Attribution ETL Pipeline | Raisa Tarik Tapti</title>
+<meta name="description" content="Portfolio case study: an automated ETL pipeline joining web telemetry (MongoDB), CRM and payment data in PostgreSQL to measure CAC, ROAS and multi-touch attribution.">
+<style>
+  :root { --navy:#1B3A57; --teal:#2A9D8F; --gold:#E9C46A; --coral:#E76F51; --slate:#8D99AE;
+          --ink:#1f2933; --muted:#52606d; --line:#e3e8ee; --bg:#f6f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+         color:var(--ink); line-height:1.55; background:#fff; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  .hero { background:var(--navy); color:#fff; padding:56px 0 44px; }
+  .eyebrow { text-transform:uppercase; letter-spacing:.08em; font-size:13px; color:#9FD3CD; font-weight:600; }
+  h1 { font-size:40px; line-height:1.15; margin:10px 0 12px; }
+  .lede { font-size:19px; color:#dbe4ee; max-width:780px; margin:0 0 18px; }
+  .tags span { display:inline-block; border:1px solid rgba(255,255,255,.35); border-radius:999px;
+               padding:3px 12px; margin:0 6px 8px 0; font-size:13px; }
+  .buttons a { display:inline-block; margin:14px 10px 0 0; padding:10px 18px; border-radius:6px;
+               font-weight:600; text-decoration:none; }
+  .btn-primary { background:var(--teal); color:#fff; }
+  .btn-ghost { border:1px solid #fff; color:#fff; }
+  .notice { background:#fff8e6; border-left:4px solid var(--gold); padding:12px 16px; margin:28px 0 22px;
+            font-size:14px; color:#5c4a12; }
+  .kpis { display:grid; grid-template-columns:repeat(5, 1fr); gap:14px; }
+  .kpi { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .label { font-size:13px; color:var(--muted); }
+  .kpi .value { font-size:28px; font-weight:700; color:var(--navy); }
+  h2 { font-size:26px; color:var(--navy); margin:48px 0 10px; border-bottom:2px solid var(--line); padding-bottom:6px; }
+  h3 { font-size:19px; color:var(--navy); margin:30px 0 4px; }
+  p.sub { margin:4px 0 12px; color:var(--muted); max-width:840px; }
+  .chart { border:1px solid var(--line); border-radius:10px; padding:8px; margin:10px 0; background:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  ol.recs li { margin-bottom:10px; }
+  .glance { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:6px 22px 10px; margin-top:26px; }
+  .glance h2 { margin-top:16px; border:none; }
+  .glance li { margin-bottom:6px; }
+  .pipeline { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:14px 0 22px; }
+  .step { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px;
+          font-size:14px; text-align:center; min-width:118px; }
+  .step b { display:block; color:var(--navy); }
+  .arrow { color:var(--slate); font-size:20px; }
+  .cols3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; }
+  .cols3 h4 { margin:0 0 6px; color:var(--navy); font-size:16px; }
+  .cols3 ul { margin:0; padding-left:18px; font-size:15px; }
+  footer { margin-top:56px; padding:28px 0 40px; background:var(--bg); border-top:1px solid var(--line);
+           font-size:14px; color:var(--muted); }
+  a { color:var(--teal); }
+  .print-only { display:none; }
+  @media (max-width: 820px) {
+    .kpis { grid-template-columns:repeat(2, 1fr); }
+    .grid2, .cols3 { grid-template-columns:1fr; }
+    h1 { font-size:30px; }
+  }
+  @page { size: Letter; margin: 12mm; }
+  body.print { font-size:13px; }
+  body.print .wrap { max-width:none; padding:0; }
+  body.print .hero { padding:26px 22px 20px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body.print .buttons { display:none; }
+  body.print .print-only { display:block; }
+  body.print h1 { font-size:28px; }
+  body.print .lede { font-size:15px; }
+  body.print .kpis { gap:8px; }
+  body.print .kpi { padding:10px; }
+  body.print .kpi .value { font-size:21px; }
+  body.print h2 { font-size:21px; margin-top:26px; break-after:avoid; }
+  body.print h3 { font-size:16px; break-after:avoid; }
+  body.print .grid2 { grid-template-columns:1fr; }
+  body.print .chart { break-inside:avoid; padding:4px; }
+  body.print .page-break { break-before:page; }
+  body.print .keep { break-inside:avoid; }
+  body.print .kpis { grid-template-columns:repeat(5, 1fr); }
+  body.print .cols3 { grid-template-columns:repeat(3, 1fr); gap:14px; }
+  body.print .glance { break-inside:avoid; }
+  body.print .step { font-size:12px; min-width:0; padding:8px; }
+  body.print .pipeline { flex-wrap:nowrap; }
+  body.print .cols3 ul { font-size:13px; }
+  body.print footer { padding:16px 22px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  table.runs { border-collapse:collapse; width:100%; font-size:14px; margin:10px 0 18px; }
+  table.runs th, table.runs td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; }
+  table.runs th { color:var(--navy); background:var(--bg); }
+  body.print table.runs { font-size:12px; }
+</style>
+$plotly_js
+</head>
+<body class="$body_class">
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Portfolio project &middot; Business Intelligence</div>
+    <h1>Marketing Attribution ETL Pipeline</h1>
+    <p class="lede">Which marketing channels bring paying customers, at what cost and with what return? An automated pipeline joins web, CRM and payment data and answers under three attribution models.</p>
+    <div class="tags"><span>Python ETL</span><span>MongoDB</span><span>PostgreSQL</span><span>SQLAlchemy</span><span>Attribution</span><span>GitHub Actions</span></div>
+    <div class="buttons">
+      <a class="btn-primary" href="$repo_url">View the code on GitHub</a>
+      <a class="btn-ghost" href="$pdf_name">Download the PDF</a>
+    </div>
+    <p class="print-only">Code: $repo_url</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="notice"><b>Data notice:</b> all data is synthetic, generated by a seeded script in the repository. It is modelled on the kind of work done at Kolom.AI but contains no real Kolom.AI customer, employee or financial data. Figures are illustrative only.</div>
+
+  <section class="kpis">
+    <div class="kpi"><div class="label">Ad spend</div><div class="value">$spend</div></div>
+    <div class="kpi"><div class="label">Paying customers</div><div class="value">$customers</div></div>
+    <div class="kpi"><div class="label">Blended CAC</div><div class="value">$blended_cac</div></div>
+    <div class="kpi"><div class="label">Newsletter ROAS</div><div class="value">${news_min}&ndash;${news_max}x</div></div>
+    <div class="kpi"><div class="label">Multi-channel</div><div class="value">$multi_channel</div></div>
+  </section>
+
+  <h2>The business problem</h2>
+  <p>Kolom.AI sells SaaS plans through Google Ads, Meta, LinkedIn and newsletter sponsorships. Its web, CRM and payment data sit in three systems, joined by hand in a weekly spreadsheet, so marketing could not say which channel brings paying customers, what each costs to win (CAC) or what spend returns (ROAS). This pipeline automates the join and measures every channel under three attribution models. Synthetic data, Jan 2025 to Nov 2026, CAD.</p>
+
+  <div class="glance">
+    <h2>Key findings</h2>
+    <ul>
+      <li><b>The attribution model decides the winner.</b> Last touch credits Direct with $direct_last customers; first touch gives it only $direct_first. $multi_channel of trial journeys cross two or more channels.</li>
+      <li><b>Newsletter sponsorships are the efficient channel:</b> ROAS $news_min&ndash;${news_max}x under every model, and the lowest CAC ($news_cac).</li>
+      <li><b>Meta brings cheap visits that rarely pay</b> ($meta_visit of visits, against $avg_visit on average), but it starts journeys on phones. Its ROAS swings from ${meta_last}x to ${meta_linear}x depending on the model.</li>
+      <li><b>LinkedIn is the most expensive channel</b> ($li_cac per customer), but its buyers choose plans worth $li_mrr a month, against $other_mrr elsewhere.</li>
+    </ul>
+  </div>
+
+  <h2 class="page-break">What the data shows</h2>
+
+  <div class="keep">
+  <h3>1. The attribution model decides which channel looks best</h3>
+  <p class="sub">$multi_session of people visit more than once before starting a trial, and $multi_channel come through two or more channels. Last touch hands the credit to whatever closed the journey, usually a Direct visit ($direct_last customers). First touch rewards the channel that opened it (Direct falls to $direct_first). About $multi_device of people used a second device; only identity stitching connects those visits.</p>
+  $chart_credit
+  </div>
+  $chart_roas
+
+  <div class="keep">
+  <h3>2. Newsletter sponsorships win on both cost and return</h3>
+  <p class="sub">Newsletter is the only channel that returns more than 3x its spend under every model ($news_min&ndash;${news_max}x), with the lowest last-touch CAC ($news_cac). Its best campaign, $best_campaign, returns ${best_campaign_roas}x; the weakest campaign overall, $worst_campaign, returns ${worst_campaign_roas}x.</p>
+  $chart_scatter
+  </div>
+  $chart_campaigns
+
+  <div class="keep">
+  <h3>3. Meta is cheap but low intent; LinkedIn is expensive but sells bigger plans</h3>
+  <p class="sub">Only $meta_visit of Meta visits turn into paying customers, about ${meta_x}x below the average ($avg_visit). LinkedIn costs the most per customer ($li_cac), but its buyers pick plans worth $li_mrr a month, against $other_mrr from the other paid channels, so it still pays back.</p>
+  <div class="grid2">$chart_visit $chart_plan</div>
+  </div>
+
+  <div class="keep">
+  <h3>4. Demand is seasonal</h3>
+  <p class="sub">Traffic peaks in $peak_months and dips in $low_month, so budgets should follow the same rhythm.</p>
+  $chart_monthly
+  </div>
+
+  <h2>Recommendations</h2>
+  <ol class="recs">
+    <li><b>Stop judging channels on last touch alone.</b> Report CAC and ROAS under all three models side by side. A channel that only looks good under one model needs a closer look before its budget changes.</li>
+    <li><b>Scale newsletter sponsorships first.</b> They are efficient under every model. Start with $best_campaign (${best_campaign_roas}x).</li>
+    <li><b>Keep Meta for discovery, not for conversion targets.</b> It opens journeys on phones that finish elsewhere. Measure it on first-touch or linear credit, and cut weak campaigns such as prospecting first.</li>
+    <li><b>Keep LinkedIn, but watch payback.</b> Its bigger plans justify a higher CAC. Compare its payback months with the other channels every quarter.</li>
+    <li><b>Cut campaigns that return less than they cost,</b> starting with $worst_campaign (${worst_campaign_roas}x).</li>
+  </ol>
+
+  <h2 class="page-break">How it's built</h2>
+  <div class="pipeline">
+    <div class="step"><b>Generate</b>web events, CRM, payments, ad spend</div><span class="arrow">&rarr;</span>
+    <div class="step"><b>Extract</b>MongoDB (incremental) + file drops</div><span class="arrow">&rarr;</span>
+    <div class="step"><b>Validate</b>pydantic contracts, reject log</div><span class="arrow">&rarr;</span>
+    <div class="step"><b>Transform</b>sessions, identity stitching</div><span class="arrow">&rarr;</span>
+    <div class="step"><b>Load</b>SQLAlchemy upserts, PostgreSQL</div><span class="arrow">&rarr;</span>
+    <div class="step"><b>Report</b>attribution SQL, Power BI</div>
+  </div>
+  <p>Each run is logged in <code>ops.etl_runs</code>. A full load reads $run_events web events in about $run_seconds seconds and keeps $run_rejected malformed records in a reject log with a reason. An incremental run reads only events after the watermark, so a re-run extracts nothing:</p>
+  $run_log
+  <div class="cols3">
+    <div>
+      <h4>Pipeline</h4>
+      <ul>
+        <li>Incremental extraction from MongoDB by timestamp watermark</li>
+        <li>Idempotent upserts: duplicate webhooks load once</li>
+        <li>One transaction per run; failures are logged and roll back</li>
+        <li>Weekly scheduled run on GitHub Actions</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Data quality</h4>
+      <ul>
+        <li>UTM tags normalized; lost tags recovered from ad click IDs</li>
+        <li>Visitors stitched across devices by email</li>
+        <li>Payments reconcile to the cent; refunds net out</li>
+        <li>Every attribution model hands out the same total credit</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Tools</h4>
+      <ul>
+        <li>Python: pandas, pymongo, pydantic, SQLAlchemy</li>
+        <li>SQL: window functions for touchpoints and credit</li>
+        <li>MongoDB 7, PostgreSQL 16, Docker</li>
+        <li>Power BI (DAX), Streamlit, Plotly, pytest, GitHub Actions</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Raisa Tarik Tapti</b> &middot; Business Intelligence Developer &middot; Toronto, ON<br>
+    <a href="$linkedin_url">LinkedIn</a> &middot; <a href="$github_url">GitHub</a> &middot; <a href="$repo_url">Source code for this project</a><br>
+    Synthetic data for a portfolio project, modelled on Kolom.AI's SaaS funnel.
+  </div>
+</footer>
+$mobile_js
+</body>
+</html>
