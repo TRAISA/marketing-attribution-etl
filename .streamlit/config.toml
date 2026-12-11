@@ -1,0 +1,12 @@
+# Streamlit settings for the local dashboard (make dashboard).
+[client]
+toolbarMode = "viewer"  # hide developer-only menu items such as Deploy
+
+[theme]
+primaryColor = "#2A9D8F"
+textColor = "#1B3A57"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6F8"
+
+[browser]
+gatherUsageStats = false

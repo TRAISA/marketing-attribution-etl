@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local settings
+.env
+.vercel/
+.streamlit/secrets.toml
+
+# Full generated dataset (a small sample is committed in data/sample/)
+data/raw/
+
+# Local build plan from the portfolio workspace
+PLAN.md
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
