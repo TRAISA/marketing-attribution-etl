@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: kolom_marketing
+          POSTGRES_USER: bi
+          POSTGRES_PASSWORD: bi_local_only
+        ports:
+          - 5402:5432
+        options: >-
+          --health-cmd "pg_isready -U bi -d kolom_marketing"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+      mongo:
+        image: mongo:7
+        ports:
+          - 27002:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping: 1}).ok'"
+          --health-interval 3s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      # Fail (instead of skip) the database tests if PostgreSQL or MongoDB is not reachable.
+      REQUIRE_DB: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2  # setup-uv publishes exact version tags only
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (Python version from .python-version)
+        run: uv sync --all-groups --locked
+
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Tests, including pipeline and data-quality checks
+        run: uv run pytest -v
+
+      - name: Pipeline runs end to end on the committed sample
+        run: |
+          uv run python -m attribution_etl.seed_mongo --source data/sample
+          uv run python -m attribution_etl.pipeline --source data/sample --full

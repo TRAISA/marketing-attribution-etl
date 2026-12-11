@@ -1,0 +1,57 @@
+name: Scheduled pipeline run
+
+# Runs the ETL on a schedule, the way it would run in production, and publishes the run log.
+# Here it uses the committed sample: a full load, then an incremental run that should find
+# nothing new.
+on:
+  schedule:
+    - cron: "0 6 * * 1"  # every Monday at 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: kolom_marketing
+          POSTGRES_USER: bi
+          POSTGRES_PASSWORD: bi_local_only
+        ports:
+          - 5402:5432
+        options: >-
+          --health-cmd "pg_isready -U bi -d kolom_marketing"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+      mongo:
+        image: mongo:7
+        ports:
+          - 27002:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping: 1}).ok'"
+          --health-interval 3s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Tracking system writes web events to MongoDB
+        run: uv run python -m attribution_etl.seed_mongo --source data/sample
+
+      - name: Full load
+        run: uv run python -m attribution_etl.pipeline --source data/sample --full
+
+      - name: Incremental run (nothing new should be extracted)
+        run: uv run python -m attribution_etl.pipeline --source data/sample
+
+      - name: Publish the run log
+        run: uv run python -m attribution_etl.runlog --limit 5 >> "$GITHUB_STEP_SUMMARY"
