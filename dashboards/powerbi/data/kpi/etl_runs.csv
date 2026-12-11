@@ -1,0 +1,4 @@
+run_id,mode,status,started_at,seconds,events_extracted,rows_loaded,rows_rejected
+1,full,success,2026-12-11 06:38,25.03,235524,251255,690
+2,incremental,success,2026-12-11 06:39,14.01,0,16421,0
+3,full,success,2026-12-11 06:53,27.07,235524,251255,690

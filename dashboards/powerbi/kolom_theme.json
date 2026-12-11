@@ -1,0 +1,13 @@
+{
+  "name": "Raisa Portfolio",
+  "dataColors": ["#1B3A57", "#2A9D8F", "#E9C46A", "#E76F51", "#8D99AE", "#264653", "#F4A261", "#6A994E"],
+  "background": "#FFFFFF",
+  "foreground": "#1B3A57",
+  "tableAccent": "#2A9D8F",
+  "good": "#2A9D8F",
+  "neutral": "#E9C46A",
+  "bad": "#E76F51",
+  "minimum": "#FFFFFF",
+  "center": "#9FD3CD",
+  "maximum": "#1B3A57"
+}

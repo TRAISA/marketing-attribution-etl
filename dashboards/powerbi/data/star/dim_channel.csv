@@ -1,0 +1,8 @@
+channel_key,channel_name,channel_group,is_paid
+1,Google Ads,Paid,True
+2,Meta,Paid,True
+3,LinkedIn,Paid,True
+4,Newsletter,Sponsored,True
+5,Organic,Unpaid,False
+6,Direct,Unpaid,False
+7,Referral,Unpaid,False

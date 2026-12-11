@@ -1,0 +1,10 @@
+channel,campaign,spend,impressions,clicks,sessions,trials,customers,revenue,cpc,cac,roas
+Google Ads,ai-analytics-generic,13884.81,96762,3886,3373,92.00,12.00,10048.00,3.57,1157.07,0.72
+Google Ads,brand-search,13706.20,96795,3871,3360,106.00,24.00,23421.00,3.54,571.09,1.71
+Google Ads,competitor-terms,13780.28,97292,3884,3369,82.00,21.00,23691.00,3.55,656.20,1.72
+LinkedIn,decision-makers,23172.69,317654,1914,1723,58.00,18.00,48737.00,12.11,1287.37,2.10
+LinkedIn,lead-gen-form,23254.84,325047,1919,1722,69.00,16.00,28789.00,12.12,1453.43,1.24
+Meta,prospecting-lookalike,5102.33,560763,5608,4903,17.00,6.00,3995.00,0.91,850.39,0.78
+Meta,retargeting-visitors,4993.35,542317,5401,4723,30.00,8.00,8502.00,0.92,624.17,1.70
+Newsletter,data-weekly-sponsor,17820.00,0,1691,1695,95.00,35.00,48724.00,10.54,509.14,2.73
+Newsletter,saas-growth-digest,6000.00,0,1732,1727,99.00,32.00,39855.00,3.46,187.50,6.64

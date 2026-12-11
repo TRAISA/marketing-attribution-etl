@@ -1,0 +1,8 @@
+channel,sessions,pricing_sessions,lead_sessions,trial_sessions,customers,pricing_rate_pct,trial_rate_pct,trial_to_paid_pct,visit_to_paid_pct
+Direct,25743,8926,1050,974,254,34.70,3.78,26.10,0.99
+Google Ads,10545,2967,421,289,59,28.10,2.74,20.40,0.56
+LinkedIn,3600,1017,218,132,35,28.30,3.67,26.50,0.97
+Meta,10042,2794,132,48,14,27.80,0.48,29.20,0.14
+Newsletter,3422,1000,301,194,67,29.20,5.67,34.50,1.96
+Organic,23215,7055,831,594,160,30.40,2.56,26.90,0.69
+Referral,5190,1469,216,198,55,28.30,3.82,27.80,1.06
